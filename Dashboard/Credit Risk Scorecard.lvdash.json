@@ -1,0 +1,966 @@
+{
+  "datasets": [
+    {
+      "name": "6d4066c7",
+      "displayName": "kpis",
+      "queryLines": [
+        "SELECT\r\n",
+        "  COUNT(*)                     AS applicants,\r\n",
+        "  ROUND(AVG(TARGET) * 100, 2)  AS default_rate_pct,\r\n",
+        "  ROUND(AVG(SCORE), 0)         AS avg_score\r\n",
+        "FROM workspace.credit_risk.gold_scored;"
+      ]
+    },
+    {
+      "name": "3b7e0da2",
+      "displayName": "band_summary",
+      "queryLines": [
+        "SELECT\r\n",
+        "  RISK_BAND,\r\n",
+        "  COUNT(*)                     AS applicants,\r\n",
+        "  ROUND(AVG(TARGET) * 100, 2)  AS actual_default_pct,\r\n",
+        "  ROUND(AVG(PD) * 100, 2)      AS predicted_default_pct,\r\n",
+        "  MIN(SCORE)                   AS min_score,\r\n",
+        "  MAX(SCORE)                   AS max_score\r\n",
+        "FROM workspace.credit_risk.gold_scored\r\n",
+        "WHERE SPLIT = 'test'\r\n",
+        "GROUP BY RISK_BAND\r\n",
+        "ORDER BY RISK_BAND;"
+      ]
+    },
+    {
+      "name": "8224b03f",
+      "displayName": "score_distribution",
+      "queryLines": [
+        "SELECT\r\n",
+        "  FLOOR(SCORE / 10) * 10       AS score_bucket,\r\n",
+        "  COUNT(*)                     AS applicants,\r\n",
+        "  ROUND(AVG(TARGET) * 100, 2)  AS default_rate_pct\r\n",
+        "FROM workspace.credit_risk.gold_scored\r\n",
+        "GROUP BY 1\r\n",
+        "ORDER BY 1;\r\n"
+      ]
+    },
+    {
+      "name": "7561bf9f",
+      "displayName": "segments",
+      "queryLines": [
+        "SELECT 'Age band' AS segment_type, AGE_BAND AS segment,\r\n",
+        "       COUNT(*) AS applicants, ROUND(AVG(TARGET) * 100, 2) AS default_rate_pct\r\n",
+        "FROM workspace.credit_risk.gold_scored GROUP BY AGE_BAND\r\n",
+        "UNION ALL\r\n",
+        "SELECT 'Income type', NAME_INCOME_TYPE,\r\n",
+        "       COUNT(*), ROUND(AVG(TARGET) * 100, 2)\r\n",
+        "FROM workspace.credit_risk.gold_scored GROUP BY NAME_INCOME_TYPE\r\n",
+        "UNION ALL\r\n",
+        "SELECT 'Education', NAME_EDUCATION_TYPE,\r\n",
+        "       COUNT(*), ROUND(AVG(TARGET) * 100, 2)\r\n",
+        "FROM workspace.credit_risk.gold_scored GROUP BY NAME_EDUCATION_TYPE;"
+      ]
+    },
+    {
+      "name": "b9d29e2a",
+      "displayName": "model_metrics",
+      "queryLines": [
+        "SELECT metric, value FROM workspace.credit_risk.model_metrics;"
+      ]
+    },
+    {
+      "name": "6b39bde2",
+      "displayName": "top_drivers",
+      "queryLines": [
+        "SELECT feature, ROUND(coefficient, 3) AS coefficient, direction\r\n",
+        "FROM workspace.credit_risk.feature_importance\r\n",
+        "ORDER BY abs_coefficient DESC\r\n",
+        "LIMIT 10;"
+      ]
+    },
+    {
+      "name": "2c1cdd17",
+      "displayName": "fairness_check",
+      "queryLines": [
+        "SELECT\r\n",
+        "  CODE_GENDER,\r\n",
+        "  COUNT(*)                     AS applicants,\r\n",
+        "  ROUND(AVG(TARGET) * 100, 2)  AS actual_default_pct,\r\n",
+        "  ROUND(AVG(PD) * 100, 2)      AS predicted_default_pct\r\n",
+        "FROM workspace.credit_risk.gold_scored\r\n",
+        "WHERE SPLIT = 'test'\r\n",
+        "GROUP BY CODE_GENDER;"
+      ]
+    },
+    {
+      "name": "1f2b36a6",
+      "displayName": "top_reasons",
+      "queryLines": [
+        "SELECT REASON_1 AS top_reason, COUNT(*) AS applicants\r\n",
+        "FROM workspace.credit_risk.gold_scored\r\n",
+        "WHERE RISK_BAND = 'E'\r\n",
+        "GROUP BY REASON_1\r\n",
+        "ORDER BY applicants DESC\r\n",
+        "LIMIT 8;"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "dff96167",
+      "displayName": "Visualisations",
+      "layout": [
+        {
+          "widget": {
+            "name": "f445a856",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6d4066c7",
+                  "fields": [
+                    {
+                      "name": "sum(applicants)",
+                      "expression": "SUM(`applicants`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": {
+                  "value": "Total Applicants",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(applicants)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "68e023c6",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6d4066c7",
+                  "fields": [
+                    {
+                      "name": "sum(avg_score)",
+                      "expression": "SUM(`avg_score`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": {
+                  "value": "Average Credit Score",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(avg_score)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "526ad218",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6d4066c7",
+                  "fields": [
+                    {
+                      "name": "sum(default_rate_pct)",
+                      "expression": "SUM(`default_rate_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": {
+                  "value": "Default Rate (%)",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(default_rate_pct)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 2,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "54a83d5a",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b9d29e2a",
+                  "fields": [
+                    {
+                      "name": "sum(value)",
+                      "expression": "SUM(`value`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`metric` IN ('AUC')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": {
+                  "value": "Model AUC",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(value)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 5,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "733f64b4",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b9d29e2a",
+                  "fields": [
+                    {
+                      "name": "sum(value)",
+                      "expression": "SUM(`value`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`metric` IN ('KS')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": {
+                  "value": "KS Statistic",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(value)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 5,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "d66e192a",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b9d29e2a",
+                  "fields": [
+                    {
+                      "name": "sum(value)",
+                      "expression": "SUM(`value`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`metric` IN ('Gini')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": {
+                  "value": "Gini Coefficient",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(value)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 5,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "actual-vs-predicted-default-rate-by-risk-band-test-set",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "3b7e0da2",
+                  "fields": [
+                    {
+                      "name": "RISK_BAND",
+                      "expression": "`RISK_BAND`"
+                    },
+                    {
+                      "name": "sum(actual_default_pct)",
+                      "expression": "SUM(`actual_default_pct`)"
+                    },
+                    {
+                      "name": "sum(predicted_default_pct)",
+                      "expression": "SUM(`predicted_default_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Actual vs Predicted Default Rate by Risk Band (Test Set)",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "layout": "group"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "RISK_BAND",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "fields": [
+                    {
+                      "fieldName": "sum(actual_default_pct)"
+                    },
+                    {
+                      "fieldName": "sum(predicted_default_pct)"
+                    }
+                  ]
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "credit-score-distribution",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8224b03f",
+                  "fields": [
+                    {
+                      "name": "score_bucket",
+                      "expression": "`score_bucket`"
+                    },
+                    {
+                      "name": "sum(applicants)",
+                      "expression": "SUM(`applicants`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Credit Score Distribution",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "score_bucket",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(applicants)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 14,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "default-rate-by-age-band",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7561bf9f",
+                  "fields": [
+                    {
+                      "name": "segment",
+                      "expression": "`segment`"
+                    },
+                    {
+                      "name": "sum(default_rate_pct)",
+                      "expression": "SUM(`default_rate_pct`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`segment_type` IN ('Age band')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Default Rate by Age Band",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "segment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(default_rate_pct)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 20,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "e0a9d672",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7561bf9f",
+                  "fields": [
+                    {
+                      "name": "segment",
+                      "expression": "`segment`"
+                    },
+                    {
+                      "name": "sum(default_rate_pct)",
+                      "expression": "SUM(`default_rate_pct`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`segment_type` IN ('Income type')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Default Rate by Income type",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "segment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(default_rate_pct)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 26,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "3af59697",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "7561bf9f",
+                  "fields": [
+                    {
+                      "name": "segment",
+                      "expression": "`segment`"
+                    },
+                    {
+                      "name": "sum(default_rate_pct)",
+                      "expression": "SUM(`default_rate_pct`)"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`segment_type` IN ('Education')"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Default Rate by Education",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "segment",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(default_rate_pct)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 26,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "top-10-risk-drivers",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "6b39bde2",
+                  "fields": [
+                    {
+                      "name": "feature",
+                      "expression": "`feature`"
+                    },
+                    {
+                      "name": "coefficient",
+                      "expression": "`coefficient`"
+                    },
+                    {
+                      "name": "direction",
+                      "expression": "`direction`"
+                    }
+                  ],
+                  "disaggregated": true,
+                  "orders": [
+                    {
+                      "direction": "DESC",
+                      "expression": "`coefficient`"
+                    }
+                  ]
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Top 10 Risk Drivers",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "feature"
+                  },
+                  {
+                    "fieldName": "coefficient"
+                  },
+                  {
+                    "fieldName": "direction"
+                  }
+                ],
+                "rowOrder": [
+                  {
+                    "by": "column-reversed",
+                    "field": {
+                      "index": 1
+                    }
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 1,
+            "y": 32,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "fairness-check-gender",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "2c1cdd17",
+                  "fields": [
+                    {
+                      "name": "CODE_GENDER",
+                      "expression": "`CODE_GENDER`"
+                    },
+                    {
+                      "name": "applicants",
+                      "expression": "`applicants`"
+                    },
+                    {
+                      "name": "actual_default_pct",
+                      "expression": "`actual_default_pct`"
+                    },
+                    {
+                      "name": "predicted_default_pct",
+                      "expression": "`predicted_default_pct`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Fairness Check: Gender (not a model input)",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "CODE_GENDER"
+                  },
+                  {
+                    "fieldName": "applicants"
+                  },
+                  {
+                    "fieldName": "actual_default_pct"
+                  },
+                  {
+                    "fieldName": "predicted_default_pct"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 1,
+            "y": 38,
+            "width": 8,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "main-risk-reasons-band-e-applicants",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1f2b36a6",
+                  "fields": [
+                    {
+                      "name": "sum(applicants)",
+                      "expression": "SUM(`applicants`)"
+                    },
+                    {
+                      "name": "top_reason",
+                      "expression": "`top_reason`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Main Risk Reasons: Band E Applicants",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(applicants)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "top_reason",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 1,
+            "y": 41,
+            "width": 8,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "e6490850",
+            "spec": {
+              "widgetType": "text",
+              "version": 1,
+              "encodings": {
+                "text": {
+                  "lines": [
+                    "# Credit Risk Scorecard\n",
+                    "<p>&nbsp;</p>\n",
+                    "\n",
+                    "Logistic regression PD model on 307K Home Credit applications \n",
+                    "\n",
+                    "- Delta Lake bronze–silver–gold pipeline on Databricks \n",
+                    "- Risk bands A (safest) to E.\n",
+                    "\n",
+                    "Logistic regression PD model on 307K Home Credit applications · Delta Lake bronze–silver–gold pipeline on Databricks · Risk bands A (safest) to E."
+                  ],
+                  "fields": []
+                }
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
