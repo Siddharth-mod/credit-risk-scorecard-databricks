@@ -3,7 +3,8 @@
 An end-to-end credit risk project built on Databricks: raw loan application data goes through a bronze–silver–gold Delta Lake pipeline, a logistic regression model predicts the probability of default (PD), predictions are converted into a points-based credit scorecard with A–E risk bands, and everything is presented in an interactive AI/BI dashboard.
 
 ![Dashboard](images/dashboard.png)
-
+![Dashboard2](images/dashboard2.png)
+![Dashboard3](images/dashboard3.png)
 ---
 
 ## Problem
